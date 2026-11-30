@@ -218,3 +218,10 @@ agent 看到后必须**把 `question` 转述给用户并等确认**，不要自�
 - PDD 后台改版导致选择器/文案失效时：按 `references/implementation.md` 第 11 节「维护指南」定位要改的函数（日历类名、年份下拉、箭头阈值、历史卡片、下载接口、CSV 列顺序等）。
 - 改完先拿 **1 家店 + 1 个正常月份** 跑，确认 `report.json` 里 `matched=true`，再扩到多店/并发。
 - 本 skill 的页面知识（DOM 契约）与测试证据分别在 `references/dom-contract.md`、`references/testing.md`，改版比对时以它们为基线。
+
+## 并发模型
+
+- `batch-run.mjs` 按 `concurrency` 并行跑店铺；每店一个 job、一个 space + 一个 page。
+- 同店 `.lock` 防重复；不同店铺 profile 不同，独立执行。
+- 并发报告按店铺独立，失败不伪造成功。
+- 同一 profile 不要跑多个账单 job；一个 profile 只对应一个店铺。
